@@ -225,7 +225,7 @@ footer .creditos a{color:var(--texto)}
           <a class="boton lleno" href="https://github.com/GarzaBaez/Reproductor-BeanAMP-Public/releases/latest">⬇ Descargar para Windows</a>
           <a class="boton sobrio" href="#funciones">Ver qué hace</a>
         </div>
-        <p class="nota-version">Versión 2.18 · gratis para uso personal · Windows 10 y 11</p>
+        <p class="nota-version">Versión <span data-ver>2.18</span><span id="fechaVer"></span><span id="descargas"></span> · gratis para uso personal · Windows 10 y 11</p>
       </div>
 
       <div class="aparato" aria-label="Pantalla del reproductor">
@@ -357,12 +357,12 @@ footer .creditos a{color:var(--texto)}
           <span class="etiqueta">Descargar</span>
           <h2 style="margin-top:12px">Listo en un minuto</h2>
           <ol class="pasos">
-            <li><div>Descarga <b>BeanAMP_ver2.18_portable.zip</b><small>Ya trae todo lo que necesita: no descarga nada al abrir.</small></div></li>
+            <li><div>Descarga <b id="zipNombre">BeanAMP_ver2.18_portable.zip</b><small>Ya trae todo lo que necesita: no descarga nada al abrir.</small></div></li>
             <li><div>Descomprime el zip<small>En cualquier carpeta, incluso en una USB.</small></div></li>
             <li><div>Abre la carpeta BeanAMP y da doble clic en <b>BeanAMP.exe</b><small>Si Windows avisa, elige Más información › Ejecutar de todas formas.</small></div></li>
           </ol>
           <div class="acciones">
-            <a class="boton lleno" href="https://github.com/GarzaBaez/Reproductor-BeanAMP-Public/releases/latest">⬇ Descargar 2.18</a>
+            <a class="boton lleno" href="https://github.com/GarzaBaez/Reproductor-BeanAMP-Public/releases/latest">⬇ Descargar <span data-ver>2.18</span></a>
             <a class="boton sobrio" href="https://github.com/GarzaBaez/Reproductor-BeanAMP-Public/releases/latest">Manual en PDF</a>
           </div>
         </div>
@@ -455,6 +455,29 @@ footer .creditos a{color:var(--texto)}
   // reloj del LCD
   const reloj = document.getElementById('reloj'); let s = 6;
   if(!quieto) setInterval(() => { s = (s+1) % 167; reloj.textContent = String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); }, 1000);
+})();
+// Versión, fecha y descargas leídas de las Releases de GitHub.
+// El contador solo aparece a partir de MIN_DESCARGAS (José, 30 nov 2026). Si GitHub no responde, queda el texto fijo.
+(() => {
+  const MIN_DESCARGAS = 100;
+  const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  fetch('https://api.github.com/repos/GarzaBaez/Reproductor-BeanAMP-Public/releases?per_page=100', { headers: { Accept: 'application/vnd.github+json' } })
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(rels => {
+      rels = rels.filter(x => !x.draft && !x.prerelease);
+      if (!rels.length) return;
+      const ult = rels[0];
+      const ver = String(ult.tag_name || '').replace(/^v/i, '');
+      if (/^\d+(\.\d+)+$/.test(ver)) document.querySelectorAll('[data-ver]').forEach(e => e.textContent = ver);
+      const zip = (ult.assets || []).find(a => /_portable\.zip$/i.test(a.name));
+      if (zip) document.getElementById('zipNombre').textContent = zip.name;
+      const f = new Date(ult.published_at);
+      if (!isNaN(f)) document.getElementById('fechaVer').textContent = ` · ${f.getDate()} ${meses[f.getMonth()]} ${f.getFullYear()}`;
+      let n = 0;
+      rels.forEach(x => (x.assets || []).forEach(a => { if (/\.zip$/i.test(a.name)) n += a.download_count || 0; }));
+      if (n >= MIN_DESCARGAS) document.getElementById('descargas').textContent = ` · ${n.toLocaleString('es-MX')} descargas`;
+    })
+    .catch(() => {});
 })();
 </script>
 </body>
