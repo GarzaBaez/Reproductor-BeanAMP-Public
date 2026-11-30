@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BeanAMP</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="BeanAMP: reproductor portable para Windows con el estilo de los reproductores clásicos. YouTube, tu música, radio, TV, letra karaoke, consola DJ y tu frijol.">
+<link rel="icon" href="img/icono.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,500;0,700;1,800&family=IBM+Plex+Sans:wght@400;500;600&family=VT323&display=swap">
+<style>
+/* Layout: la página es el propio aparato. Paneles de aluminio oscuro sobre fondo negro,
+   con la pantalla LCD ámbar del reproductor como pieza principal. Tema único (oscuro) a propósito. */
+:root{
+  --chasis:#0d0e10;      /* fondo */
+  --panel:#1a1c20;       /* paneles cepillados */
+  --panel-2:#23262b;
+  --linea:#33363c;
+  --texto:#e9e6df;
+  --tenue:#a19d94;
+  --ambar:#ffaa1f;       /* LCD */
+  --ambar-hondo:#c8761a;
+  --lcd:#120c03;
+  --verde:#7bdc4a;       /* frijol */
+  --f-titulo:"Saira", "Arial Narrow", system-ui, sans-serif;
+  --f-texto:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-lcd:"VT323", ui-monospace, "Consolas", monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0}
+img{max-width:100%}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{
+  background:var(--chasis);
+  color:var(--texto);
+  font:400 1.0625rem/1.6 var(--f-texto);
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--ambar)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ambar);outline-offset:3px;border-radius:6px}
+.envoltura{
+  max-width:1120px;margin:0 auto;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+h1,h2,h3{font-family:var(--f-titulo);text-wrap:balance;margin:0;line-height:1.1}
+h2{font-size:clamp(1.8rem, 3.4vw, 2.6rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:700}
+p{margin:0}
+.etiqueta{
+  font:500 .78rem/1 var(--f-titulo);letter-spacing:.32em;text-transform:uppercase;color:var(--tenue);
+}
+
+/* ---------- barra superior ---------- */
+.barra{
+  position:sticky;top:env(safe-area-inset-top, 0px);z-index:20;
+  background:color-mix(in srgb, var(--chasis) 86%, transparent);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--linea);
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:21;background:var(--chasis)}
+.barra .envoltura{display:flex;align-items:center;gap:20px;padding-block:12px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--texto);font:500 1.05rem/1 var(--f-titulo);letter-spacing:.28em}
+.marca b{color:var(--ambar);font-weight:700}
+.marca img{width:30px;height:30px}
+.barra nav{display:flex;gap:22px;margin-left:auto}
+.barra nav a{color:var(--tenue);text-decoration:none;font:500 .82rem/1 var(--f-titulo);letter-spacing:.18em;text-transform:uppercase}
+.barra nav a:hover{color:var(--texto)}
+@media (max-width:720px){.barra nav{display:none}.barra .boton{margin-left:auto}}
+
+/* ---------- botones tipo reproductor ---------- */
+.boton{
+  display:inline-flex;align-items:center;gap:10px;
+  font:700 .9rem/1 var(--f-titulo);letter-spacing:.2em;text-transform:uppercase;text-decoration:none;
+  padding:14px 22px;border-radius:999px;
+  color:var(--ambar);background:linear-gradient(var(--panel-2),var(--panel));
+  border:1.5px solid var(--ambar-hondo);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 0 0 0 transparent;
+  transition:box-shadow .2s, transform .2s;
+}
+.boton:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 0 22px -4px var(--ambar)}
+.boton.chico{padding:10px 16px;font-size:.75rem}
+.boton.lleno{color:#1b1000;background:linear-gradient(#ffc04d,var(--ambar));border-color:var(--ambar)}
+.boton.sobrio{color:var(--texto);border-color:var(--linea)}
+
+/* ---------- portada ---------- */
+.portada{padding-block:56px 40px}
+.portada .envoltura{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+.portada .logo{width:min(440px,100%);height:auto;display:block;margin-bottom:22px;border-radius:12px}
+.portada h1{font-size:clamp(2rem,4.2vw,3.2rem);font-weight:800;font-style:italic;letter-spacing:-.01em}
+.portada h1 em{font-style:inherit;color:var(--ambar)}
+.portada .bajada{margin-top:16px;color:var(--tenue);max-width:34em;font-size:1.12rem}
+.acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.nota-version{margin-top:14px;font:400 1.2rem/1.2 var(--f-lcd);color:var(--tenue);letter-spacing:.04em}
+
+/* aparato: pantalla LCD */
+.aparato{
+  background:linear-gradient(160deg,#25282d,#16181b);
+  border:1px solid var(--linea);border-radius:18px;padding:18px 18px 16px;
+  box-shadow:0 30px 60px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.06);
+  min-width:0;
+}
+.aparato .cabeza{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.aparato .cabeza span:first-child{font:500 1rem/1 var(--f-titulo);letter-spacing:.32em}
+.aparato .cabeza span:first-child b{color:var(--ambar)}
+.lcd{
+  background:radial-gradient(120% 120% at 30% 0%, #1d1405, var(--lcd));
+  border:1px solid #000;border-radius:12px;padding:16px 18px 14px;
+  box-shadow:inset 0 0 30px rgba(0,0,0,.8);
+}
+.lcd .fila{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.lcd .tiempo{font:400 clamp(3.2rem,7vw,4.6rem)/.9 var(--f-lcd);color:var(--ambar);text-shadow:0 0 18px rgba(255,170,31,.45);font-variant-numeric:tabular-nums}
+.lcd .titulo{font:400 1.5rem/1.1 var(--f-lcd);color:var(--ambar);min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lcd .datos{font:400 1.2rem/1 var(--f-lcd);color:#d18a19;margin-top:4px}
+.lcd .datos .pill{border:1px solid var(--ambar);color:var(--ambar);padding:1px 6px;border-radius:4px;margin-left:8px}
+.espectro{display:block;width:100%;height:110px;margin-top:12px}
+.perillas{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.perillas span{
+  font:700 .72rem/1 var(--f-titulo);letter-spacing:.18em;padding:9px 13px;border-radius:999px;
+  border:1px solid var(--linea);color:var(--tenue);background:var(--panel-2)
+}
+.perillas span.on{border-color:var(--ambar-hondo);color:var(--ambar)}
+@media (max-width:880px){.portada .envoltura{grid-template-columns:1fr;gap:32px}}
+
+/* ---------- captura grande ---------- */
+.vitrina{padding-block:24px 72px}
+.vitrina figure{margin:0}
+.vitrina img{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--linea);box-shadow:0 40px 80px -40px rgba(0,0,0,.95)}
+.vitrina figcaption{margin-top:12px;color:var(--tenue);font-size:.95rem}
+
+/* ---------- franja de datos ---------- */
+.franja{border-block:1px solid var(--linea);background:var(--panel)}
+.franja .envoltura{display:grid;grid-template-columns:repeat(4,1fr);padding-block:26px;gap:16px}
+.franja div{display:flex;flex-direction:column;gap:4px}
+.franja strong{font:400 2.4rem/1 var(--f-lcd);color:var(--ambar);font-variant-numeric:tabular-nums}
+.franja span{color:var(--tenue);font-size:.95rem}
+@media (max-width:720px){.franja .envoltura{grid-template-columns:repeat(2,1fr)}}
+
+/* ---------- funciones ---------- */
+.seccion{padding-block:84px}
+.seccion > .envoltura > header{display:flex;flex-direction:column;gap:12px;margin-bottom:44px;max-width:40em}
+.seccion header p{color:var(--tenue)}
+.funcion{display:grid;grid-template-columns:1fr 1.25fr;gap:44px;align-items:center;padding-block:36px;border-top:1px solid var(--linea)}
+.funcion:nth-of-type(even){grid-template-columns:1.25fr 1fr}
+.funcion:nth-of-type(even) .texto{order:2}
+.funcion .texto{display:flex;flex-direction:column;gap:12px;min-width:0}
+.funcion .texto p{color:var(--tenue);max-width:32em}
+.funcion ul{margin:4px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.funcion li{padding-left:22px;position:relative;color:var(--texto)}
+.funcion li::before{content:"";position:absolute;left:2px;top:.62em;width:10px;height:4px;border-radius:2px;background:var(--ambar)}
+.funcion img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--linea)}
+.funcion .doble{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+@media (max-width:820px){
+  .funcion,.funcion:nth-of-type(even){grid-template-columns:1fr;gap:20px}
+  .funcion:nth-of-type(even) .texto{order:0}
+}
+
+/* frijol */
+.frijol{background:radial-gradient(90% 120% at 80% 0%, #18233a 0%, var(--chasis) 65%)}
+.frijol .envoltura{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.frijol h2 em{font-style:normal;color:var(--verde)}
+.frijol .texto{display:flex;flex-direction:column;gap:16px}
+.frijol .texto p{color:var(--tenue);max-width:34em}
+.etapas{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.etapas span{font:400 1.25rem/1 var(--f-lcd);padding:7px 12px;border-radius:8px;border:1px solid #2c3b2a;color:var(--verde);background:#0f160d}
+.frijol img{width:100%;max-width:440px;height:auto;display:block;margin-inline:auto;border-radius:14px;border:1px solid var(--linea)}
+@media (max-width:820px){.frijol .envoltura{grid-template-columns:1fr}}
+
+/* ---------- descargar ---------- */
+.descargar .caja{
+  background:linear-gradient(160deg,#25282d,#16181b);border:1px solid var(--linea);border-radius:20px;
+  padding:clamp(24px,4vw,44px);display:grid;grid-template-columns:1.1fr .9fr;gap:40px
+}
+.pasos{margin:22px 0 0;padding:0;list-style:none;counter-reset:p;display:flex;flex-direction:column;gap:14px}
+.pasos li{counter-increment:p;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+.pasos li::before{content:counter(p);font:400 1.9rem/1 var(--f-lcd);color:var(--ambar);background:var(--lcd);border:1px solid #000;border-radius:8px;text-align:center;padding:6px 0}
+.pasos small{display:block;color:var(--tenue);font-size:.92rem;margin-top:2px}
+.requisitos{display:flex;flex-direction:column;gap:16px;min-width:0}
+.requisitos dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 16px}
+.requisitos dt{font:500 .78rem/1.6 var(--f-titulo);letter-spacing:.2em;text-transform:uppercase;color:var(--tenue)}
+.requisitos dd{margin:0}
+.aviso{border-left:3px solid var(--ambar);padding:10px 14px;background:var(--lcd);border-radius:0 8px 8px 0;color:var(--texto);font-size:.95rem}
+@media (max-width:820px){.descargar .caja{grid-template-columns:1fr}}
+
+/* ---------- preguntas ---------- */
+.preguntas details{border-top:1px solid var(--linea);padding-block:18px}
+.preguntas details:last-child{border-bottom:1px solid var(--linea)}
+.preguntas summary{cursor:pointer;font:700 1.12rem/1.3 var(--f-titulo);list-style:none;display:flex;justify-content:space-between;gap:16px}
+.preguntas summary::-webkit-details-marker{display:none}
+.preguntas summary::after{content:"+";font-family:var(--f-lcd);font-size:1.7rem;color:var(--ambar);line-height:.8}
+.preguntas details[open] summary::after{content:"–"}
+.preguntas details p{margin-top:10px;color:var(--tenue);max-width:46em}
+
+/* ---------- pie ---------- */
+footer{border-top:1px solid var(--linea);padding-block:40px 48px;color:var(--tenue);font-size:.92rem}
+footer .envoltura{display:flex;flex-direction:column;gap:12px}
+footer .creditos a{color:var(--texto)}
+</style>
+</head>
+<body>
+<header class="barra">
+  <div class="envoltura">
+    <a class="marca" href="#inicio"><img src="img/icono.png" alt=""><span>BEAN<b>AMP</b></span></a>
+    <nav aria-label="Secciones">
+      <a href="#funciones">Funciones</a>
+      <a href="#frijol">Tu frijol</a>
+      <a href="#descargar">Descargar</a>
+      <a href="#preguntas">Preguntas</a>
+    </nav>
+    <a class="boton chico" href="https://github.com/GarzaBaez/Reproductor-BeanAMP-Public/releases/latest">Descargar</a>
+  </div>
+</header>
+
+<main id="inicio">
+  <section class="portada">
+    <div class="envoltura">
+      <div>
+        <img class="logo" src="img/logo.webp" width="900" height="333" alt="BeanAMP Player">
+        <h1>El reproductor de los 2000, <em>con todo lo de hoy.</em></h1>
+        <p class="bajada">Música, videos y películas con el estilo de los reproductores clásicos. Escucha YouTube, tu música de la PC, radio y TV por internet y tus listas de Spotify. Es portable: no se instala nada.</p>
+        <div class="acciones">
+          <a class="boton lleno" href="https://github.com/GarzaBaez/Reproductor-BeanAMP-Public/releases/latest">⬇ Descargar para Windows</a>
+          <a class="boton sobrio" href="#funciones">Ver qué hace</a>
+        </div>
+        <p class="nota-version">Versión 2.18 · gratis para uso personal · Windows 10 y 11</p>
+      </div>
+
+      <div class="aparato" aria-label="Pantalla del reproductor">
+        <div class="cabeza"><span>BEAN<b>AMP</b></span><span class="etiqueta">Hi-Fi · Edición Frijol</span></div>
+        <div class="lcd">
+          <div class="fila">
+            <span class="tiempo" id="reloj">00:06</span>
+            <div style="min-width:0;flex:1">
+              <div class="titulo" id="cancion">NOCHE DE RADIO (02:47)</div>
+              <div class="datos">129 kbps 44 kHz <span class="pill">STEREO</span></div>
+            </div>
+          </div>
+          <canvas class="espectro" id="espectro" aria-hidden="true"></canvas>
+        </div>
+        <div class="perillas" aria-hidden="true">
+          <span>FIESTA</span><span class="on">VID</span><span class="on">BIB</span><span>DJ</span><span class="on">EQ</span><span class="on">PL</span><span>PREF</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="vitrina">
+    <div class="envoltura">
+      <figure>
+        <img src="img/general.webp" width="1600" height="1143" alt="BeanAMP con el reproductor, la lista, el ecualizador, la biblioteca, la visualización y el frijol abiertos" loading="lazy">
+        <figcaption>Tema BeanAMP Hi-Fi: cada ventana se mueve por su lado y se pega a las demás como imán.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="franja">
+    <div class="envoltura">
+      <div><strong>0</strong><span>cosas que instalar</span></div>
+      <div><strong>10</strong><span>bandas de ecualizador + MASTER</span></div>
+      <div><strong>17</strong><span>efectos visuales y MilkDrop</span></div>
+      <div><strong>23</strong><span>skins clásicos .wsz incluidos</span></div>
+    </div>
+  </div>
+
+  <section class="seccion" id="funciones">
+    <div class="envoltura">
+      <header>
+        <span class="etiqueta">Funciones</span>
+        <h2>Todo tu audio y video en un solo aparato</h2>
+        <p>BeanAMP junta lo que antes necesitaba varios programas, con botones grandes y una pantalla que se lee de lejos.</p>
+      </header>
+
+      <article class="funcion">
+        <div class="texto">
+          <h3>YouTube y tu música, en la misma lista</h3>
+          <p>Busca en YouTube y escucha o mira el video. Mezcla en una lista canciones de YouTube con los MP3 de tu computadora.</p>
+          <ul>
+            <li>Descarga a MP3 o MP4 con un clic</li>
+            <li>Biblioteca por artista, álbum y carpeta</li>
+            <li>Estrellas, Más escuchadas y listas M3U/PLS</li>
+            <li>Importa tus listas de Spotify</li>
+          </ul>
+        </div>
+        <img src="img/biblioteca.webp" width="1600" height="895" alt="Biblioteca de BeanAMP con artistas, álbumes y canciones" loading="lazy">
+      </article>
+
+      <article class="funcion">
+        <div class="texto">
+          <h3>Radio, TV y YouTube en vivo</h3>
+          <p>Estaciones de radio por internet, Internet TV con listas gratuitas y legales de iptv-org, guía de programación y canales de YouTube en vivo.</p>
+          <ul>
+            <li>Grabadora de TV y radio</li>
+          </ul>
+        </div>
+        <img src="img/en-vivo.webp" width="1600" height="895" alt="Sección En vivo con canales de TV y radio" loading="lazy">
+      </article>
+
+      <article class="funcion">
+        <div class="texto">
+          <h3>La letra, como karaoke</h3>
+          <p>La letra avanza con la canción. BeanAMP la busca en el archivo, en los subtítulos del video o en LRCLIB, y puedes adelantarla o atrasarla medio segundo si va desfasada.</p>
+        </div>
+        <img src="img/letra.webp" width="1122" height="726" alt="Letra sincronizada en la ventana de visualización" loading="lazy">
+      </article>
+
+      <article class="funcion">
+        <div class="texto">
+          <h3>Modo fiesta y sonido Hi-Fi</h3>
+          <p>El modo fiesta mezcla las canciones como un DJ, al azar y sin repetir, con luces al ritmo. El ecualizador tiene 10 bandas, MASTER y limitador para que nada se sature.</p>
+          <ul>
+            <li>Vúmetros L/R y espectro de 34 barras</li>
+            <li>17 efectos visuales y MilkDrop</li>
+          </ul>
+        </div>
+        <div class="doble">
+          <img src="img/fiesta.webp" width="942" height="684" alt="Modo fiesta encendido" loading="lazy">
+          <img src="img/ecualizador.webp" width="942" height="504" alt="Ecualizador de 10 bandas con MASTER" loading="lazy">
+        </div>
+      </article>
+
+      <article class="funcion">
+        <div class="texto">
+          <h3>Consola DJ de dos platos</h3>
+          <p>Carga una canción en cada plato y mezcla. Detecta BPM y tono, sincroniza, hace loops y graba tu mezcla.</p>
+          <ul>
+            <li>Efectos: eco, flanger, scratch, reverb y más</li>
+            <li>Hot cues, samples y automix</li>
+          </ul>
+        </div>
+        <img src="img/dj.webp" width="1122" height="812" alt="Consola DJ con dos platos y mezclador" loading="lazy">
+      </article>
+    </div>
+  </section>
+
+  <section class="seccion frijol" id="frijol">
+    <div class="envoltura">
+      <div class="texto">
+        <span class="etiqueta">Solo en BeanAMP</span>
+        <h2>Tu frijol <em>crece</em> mientras escuchas música</h2>
+        <p>Ponle nombre a tu frijol. Cada hora de música lo hace crecer, y a las 30 horas se viste según el género que más escuchas. Si lo dejas solo varios días, se pone triste.</p>
+        <p>Gana premios, desbloquea escenarios y temas, saca tu certificado y comparte su tarjeta en redes.</p>
+        <div class="etapas" aria-label="Etapas del frijol">
+          <span>Bebé</span><span>Niño</span><span>Adolescente</span><span>Rockero · Regional · Pop…</span>
+        </div>
+      </div>
+      <img src="img/frijol.webp" width="800" height="893" alt="Ventana del frijol: Frijolito, etapa 2 de 5, con premios y escenarios" loading="lazy">
+    </div>
+  </section>
+
+  <section class="seccion descargar" id="descargar">
+    <div class="envoltura">
+      <div class="caja">
+        <div>
+          <span class="etiqueta">Descargar</span>
+          <h2 style="margin-top:12px">Listo en un minuto</h2>
+          <ol class="pasos">
+            <li><div>Descarga <b>BeanAMP_ver2.18_portable.zip</b><small>Ya trae todo lo que necesita: no descarga nada al abrir.</small></div></li>
+            <li><div>Descomprime el zip<small>En cualquier carpeta, incluso en una USB.</small></div></li>
+            <li><div>Abre la carpeta BeanAMP y da doble clic en <b>BeanAMP.exe</b><small>Si Windows avisa, elige Más información › Ejecutar de todas formas.</small></div></li>
+          </ol>
+          <div class="acciones">
+            <a class="boton lleno" href="https://github.com/GarzaBaez/Reproductor-BeanAMP-Public/releases/latest">⬇ Descargar 2.18</a>
+            <a class="boton sobrio" href="https://github.com/GarzaBaez/Reproductor-BeanAMP-Public/releases/latest">Manual en PDF</a>
+          </div>
+        </div>
+        <div class="requisitos">
+          <span class="etiqueta">Requisitos</span>
+          <dl>
+            <dt>Sistema</dt><dd>Windows 10 u 11 de 64 bits</dd>
+            <dt>Ya incluido</dt><dd>.NET Framework y WebView2 vienen con Windows</dd>
+            <dt>Tamaño</dt><dd>Unos 200 MB, con yt-dlp, FFmpeg y los skins</dd>
+            <dt>Tus datos</dt><dd>Todo queda en la carpeta <code>media</code>: para respaldar, cópiala</dd>
+          </dl>
+          <p class="aviso">Descarga BeanAMP solo de esta página o de su página de GitHub. Otras copias pueden venir cambiadas.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion preguntas" id="preguntas" style="padding-top:0">
+    <div class="envoltura">
+      <header>
+        <span class="etiqueta">Preguntas</span>
+        <h2>Lo que más nos preguntan</h2>
+      </header>
+      <details>
+        <summary>¿Cuesta algo?</summary>
+        <p>No. BeanAMP es gratis para uso personal.</p>
+      </details>
+      <details>
+        <summary>¿Cómo me actualizo a una versión nueva?</summary>
+        <p>Al abrir, BeanAMP te avisa cuando hay una versión nueva y se actualiza solo desde Preferencias › Actualizaciones. Tus listas, ajustes, descargas y tu frijol no se tocan.</p>
+      </details>
+      <details>
+        <summary>¿Por qué Windows dice "Windows protegió su PC"?</summary>
+        <p>Windows muestra ese aviso con programas nuevos que no vienen de la tienda. Elige Más información y luego Ejecutar de todas formas.</p>
+      </details>
+      <details>
+        <summary>¿Puedo usar mis skins de Winamp?</summary>
+        <p>Sí. BeanAMP trae 23 skins clásicos (.wsz) y puedes añadir los tuyos desde Preferencias › Apariencia. También tiene temas de color propios, como BeanAMP Hi-Fi.</p>
+      </details>
+      <details>
+        <summary>¿Funciona en Mac o en el celular?</summary>
+        <p>Por ahora solo en Windows 10 y 11.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="envoltura">
+    <p class="creditos">BeanAMP usa <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a>, <a href="https://deno.com">Deno</a>, <a href="https://ffmpeg.org">FFmpeg</a>, <a href="https://github.com/video-dev/hls.js">hls.js</a>, <a href="https://github.com/jberg/butterchurn">butterchurn</a>, Microsoft WebView2, la fuente VT323, las listas de <a href="https://github.com/iptv-org/iptv">iptv-org</a> y las letras de <a href="https://lrclib.net">LRCLIB</a>.</p>
+    <p>© 2026 José Alberto Garza. Todos los derechos reservados.</p>
+    <p>BeanAMP no tiene relación con Winamp, YouTube, Google, Spotify ni Microsoft; sus marcas son de sus dueños.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const cv = document.getElementById('espectro');
+  const ctx = cv.getContext('2d');
+  const N = 34, quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const picos = new Array(N).fill(0), alt = new Array(N).fill(0);
+  function tam(){ const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = r.width*d; cv.height = r.height*d; ctx.setTransform(d,0,0,d,0,0); }
+  function forma(i, t){
+    // perfil de un tema de radio: graves fuertes, un pico de voz y agudos suaves
+    const base = 0.75*Math.exp(-i/6) + 0.55*Math.exp(-((i-13)**2)/6) + 0.22;
+    const pulso = 0.5 + 0.5*Math.sin(t*7.5 + (i<6 ? 0 : i*0.4));
+    return Math.min(1, base*(0.55 + 0.45*pulso) + Math.random()*0.08);
+  }
+  function dibuja(t){
+    const w = cv.clientWidth, h = cv.clientHeight, g = 3, bw = (w - g*(N-1))/N, seg = 5;
+    ctx.clearRect(0,0,w,h);
+    for(let i=0;i<N;i++){
+      const v = quieto ? forma(i, 1.2) : forma(i, t/1000);
+      alt[i] += (v - alt[i]) * 0.35;
+      picos[i] = Math.max(alt[i], picos[i] - 0.012);
+      const x = i*(bw+g), n = Math.round(alt[i]*h/seg);
+      for(let s=0;s<n;s++){
+        const y = h - (s+1)*seg;
+        ctx.fillStyle = s/(h/seg) > 0.7 ? '#ff7a1a' : '#ffaa1f';
+        ctx.fillRect(x, y, bw, seg-1.5);
+      }
+      ctx.fillStyle = '#ffe2a8';
+      ctx.fillRect(x, h - picos[i]*h - 3, bw, 2);
+    }
+    if(!quieto) requestAnimationFrame(dibuja);
+  }
+  tam(); addEventListener('resize', tam);
+  requestAnimationFrame(dibuja);
+
+  // reloj del LCD
+  const reloj = document.getElementById('reloj'); let s = 6;
+  if(!quieto) setInterval(() => { s = (s+1) % 167; reloj.textContent = String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); }, 1000);
+})();
+</script>
+</body>
+</html>
