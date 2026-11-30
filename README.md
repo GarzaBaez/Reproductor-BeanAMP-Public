@@ -6,6 +6,8 @@ Reproductor de música, videos y películas con el estilo de los reproductores c
 Escucha YouTube, la música y películas de tu PC, radios y TV por internet y tus listas de Spotify.
 **Es portable:** no se instala nada. Descomprimes la carpeta (incluso en una USB) y das doble clic en `BeanAMP.exe`.
 
+🌐 **Página oficial:** [garzabaez.github.io/Reproductor-BeanAMP-Public](https://garzabaez.github.io/Reproductor-BeanAMP-Public/)
+
 ![BeanAMP](docs/beanamp.png)
 
 ## Descargar
