@@ -221,16 +221,11 @@ footer .creditos a{color:var(--texto)}
 .copiar.ok{color:var(--verde);border-color:var(--verde)}
 
 /* ---------- apoyar ---------- */
-.apoyar .tarjetas{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.apoyar .tarjetas{display:grid;grid-template-columns:minmax(0,560px);gap:20px}
 .apoyar .tarjeta{background:linear-gradient(160deg,#25282d,#16181b);border:1px solid var(--linea);border-radius:20px;padding:clamp(22px,3.4vw,36px);display:flex;flex-direction:column;gap:14px;min-width:0}
 .apoyar .tarjeta p{color:var(--tenue)}
 .apoyar .tarjeta .acciones{margin-top:auto;padding-top:8px}
-.apoyar .datos-spei{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:center}
-.apoyar .datos-spei dt{font:500 .78rem/1.6 var(--f-titulo);letter-spacing:.2em;text-transform:uppercase;color:var(--tenue)}
-.apoyar .datos-spei dd{margin:0;min-width:0}
-.apoyar .clabe{font:400 1.6rem/1.1 var(--f-lcd);color:var(--ambar);letter-spacing:.08em;word-break:break-all}
 .apoyar .gracias{margin-top:22px;color:var(--tenue);font-size:.95rem}
-@media (max-width:820px){.apoyar .tarjetas{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -437,18 +432,6 @@ footer .creditos a{color:var(--texto)}
             <a class="boton lleno" href="https://paypal.me/garzabaez" target="_blank" rel="noopener">Apoyar con PayPal</a>
           </div>
         </article>
-        <article class="tarjeta" id="spei">
-          <h3>Transferencia SPEI (México)</h3>
-          <p>Desde la app de tu banco, sin comisión.</p>
-          <dl class="datos-spei">
-            <dt>Banco</dt><dd data-spei="banco">Próximamente</dd>
-            <dt>Nombre</dt><dd data-spei="nombre">—</dd>
-            <dt>CLABE</dt><dd><span class="clabe" id="clabe" data-spei="clabe">—</span></dd>
-          </dl>
-          <div class="acciones">
-            <button class="copiar" type="button" data-copiar="clabe">Copiar CLABE</button>
-          </div>
-        </article>
       </div>
       <p class="gracias">Gracias por usar BeanAMP. Tu frijol también te lo agradece. 🌱</p>
     </div>
@@ -482,7 +465,7 @@ footer .creditos a{color:var(--texto)}
       </details>
       <details>
         <summary>¿Cómo puedo apoyar el proyecto?</summary>
-        <p>Con PayPal o con una transferencia SPEI desde la sección Apoyar. Compartir BeanAMP con tus amigos también ayuda mucho.</p>
+        <p>Con PayPal, desde la sección Apoyar. Compartir BeanAMP con tus amigos también ayuda mucho.</p>
       </details>
       <details>
         <summary>¿Funciona en Mac o en el celular?</summary>
@@ -566,14 +549,8 @@ footer .creditos a{color:var(--texto)}
     })
     .catch(() => {});
 })();
-// Datos para apoyos por SPEI. Llena los tres campos y la tarjeta se activa sola.
+// Botones de copiar
 (() => {
-  const SPEI = { banco: '', nombre: '', clabe: '' };
-  if (SPEI.clabe) {
-    document.querySelectorAll('[data-spei]').forEach(e => e.textContent = SPEI[e.dataset.spei]);
-  } else {
-    document.querySelector('[data-copiar="clabe"]').hidden = true;
-  }
   document.querySelectorAll('[data-copiar]').forEach(b => b.addEventListener('click', () => {
     const t = document.getElementById(b.dataset.copiar).textContent.replace(/\s+/g, '');
     const txt = b.textContent;
