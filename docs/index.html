@@ -198,6 +198,35 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 footer{border-top:1px solid var(--linea);padding-block:40px 48px;color:var(--tenue);font-size:.92rem}
 footer .envoltura{display:flex;flex-direction:column;gap:12px}
 footer .creditos a{color:var(--texto)}
+
+/* ---------- toque retro: pantalla con líneas de CRT y título que corre ---------- */
+.lcd{position:relative;overflow:hidden}
+.lcd::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:repeating-linear-gradient(to bottom, rgba(0,0,0,.22) 0 1px, transparent 1px 3px);mix-blend-mode:multiply}
+.lcd .titulo.corre{text-overflow:clip}
+.lcd .titulo.corre{display:block}
+.lcd .titulo.corre span{display:inline-block;animation:corre 16s linear infinite}
+@keyframes corre{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.lcd .titulo.corre span{animation:none}}
+
+/* ---------- verificación de la descarga ---------- */
+.huella{margin-top:26px;background:var(--lcd);border:1px solid #000;border-radius:12px;padding:14px 16px;box-shadow:inset 0 0 24px rgba(0,0,0,.7)}
+.huella .etiqueta{color:#d18a19}
+.huella code{display:block;margin-top:8px;font:400 1.15rem/1.25 var(--f-lcd);color:var(--ambar);word-break:break-all;letter-spacing:.03em}
+.huella .fila{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.huella small{color:var(--tenue);font-size:.88rem}
+.huella small code{display:inline;font:500 .85rem var(--f-texto);color:var(--texto);margin:0}
+.copiar{cursor:pointer;font:700 .72rem/1 var(--f-titulo);letter-spacing:.18em;text-transform:uppercase;padding:9px 13px;border-radius:999px;border:1px solid var(--ambar-hondo);color:var(--ambar);background:var(--panel-2)}
+.copiar:hover{box-shadow:0 0 16px -4px var(--ambar)}
+.copiar.ok{color:var(--verde);border-color:var(--verde)}
+
+/* ---------- apoyar ---------- */
+.apoyar .tarjetas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media (max-width:820px){.apoyar .tarjetas{grid-template-columns:minmax(0,1fr)}}
+.apoyar .tarjeta{background:linear-gradient(160deg,#25282d,#16181b);border:1px solid var(--linea);border-radius:20px;padding:clamp(22px,3.4vw,36px);display:flex;flex-direction:column;gap:14px;min-width:0}
+.apoyar .tarjeta p{color:var(--tenue)}
+.apoyar .tarjeta .acciones{margin-top:auto;padding-top:8px}
+.apoyar .gracias{margin-top:22px;color:var(--tenue);font-size:.95rem}
 </style>
 </head>
 <body>
@@ -208,6 +237,7 @@ footer .creditos a{color:var(--texto)}
       <a href="#funciones">Funciones</a>
       <a href="#frijol">Tu frijol</a>
       <a href="#descargar">Descargar</a>
+      <a href="#apoyar">Apoyar</a>
       <a href="#preguntas">Preguntas</a>
     </nav>
     <a class="boton chico" href="https://github.com/GarzaBaez/Reproductor-BeanAMP-Public/releases/latest">Descargar</a>
@@ -234,7 +264,7 @@ footer .creditos a{color:var(--texto)}
           <div class="fila">
             <span class="tiempo" id="reloj">00:06</span>
             <div style="min-width:0;flex:1">
-              <div class="titulo" id="cancion">NOCHE DE RADIO (02:47)</div>
+              <div class="titulo corre" id="cancion"><span>*** BEANAMP *** NOCHE DE RADIO (02:47) *** EL REPRODUCTOR DE LOS 2000 &nbsp;*** BEANAMP *** NOCHE DE RADIO (02:47) *** EL REPRODUCTOR DE LOS 2000 &nbsp;</span></div>
               <div class="datos">129 kbps 44 kHz <span class="pill">STEREO</span></div>
             </div>
           </div>
@@ -365,6 +395,14 @@ footer .creditos a{color:var(--texto)}
             <a class="boton lleno" href="https://github.com/GarzaBaez/Reproductor-BeanAMP-Public/releases/latest">⬇ Descargar <span data-ver>2.18</span></a>
             <a class="boton sobrio" href="https://github.com/GarzaBaez/Reproductor-BeanAMP-Public/releases/latest">Manual en PDF</a>
           </div>
+          <div class="huella">
+            <span class="etiqueta">Huella SHA-256 del zip</span>
+            <code id="sha">353d94920231a657718672d190bc14c4f54ce5362a09e460d08f9a6e14c975e2</code>
+            <div class="fila">
+              <button class="copiar" type="button" data-copiar="sha">Copiar</button>
+              <small>Compruébala en PowerShell con <code>Get-FileHash .\<span data-zip>BeanAMP_ver2.18_portable.zip</span></code>: si coincide, el archivo es el original.</small>
+            </div>
+          </div>
         </div>
         <div class="requisitos">
           <span class="etiqueta">Requisitos</span>
@@ -377,6 +415,33 @@ footer .creditos a{color:var(--texto)}
           <p class="aviso">Descarga BeanAMP solo de esta página o de su página de GitHub. Otras copias pueden venir cambiadas.</p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="seccion apoyar" id="apoyar" style="padding-top:0">
+    <div class="envoltura">
+      <header>
+        <span class="etiqueta">Apoyar</span>
+        <h2>¿Te gusta BeanAMP? <em style="font-style:normal;color:var(--ambar)">Ayúdanos a mejorarlo.</em></h2>
+        <p>BeanAMP es gratis y lo seguirá siendo. Puedes apoyarlo con un donativo o contándonos qué falla y qué te gustaría que tuviera.</p>
+      </header>
+      <div class="tarjetas">
+        <article class="tarjeta">
+          <h3>PayPal</h3>
+          <p>Desde cualquier país, con tarjeta o saldo de PayPal. Tú eliges la cantidad.</p>
+          <div class="acciones">
+            <a class="boton lleno" href="https://paypal.me/garzabaez" target="_blank" rel="noopener">Apoyar con PayPal</a>
+          </div>
+        </article>
+        <article class="tarjeta" id="reportar">
+          <h3>¿Encontraste una falla o tienes una idea?</h3>
+          <p>Cuéntanos en un formulario corto. No necesitas cuenta y puedes adjuntar una captura de pantalla.</p>
+          <div class="acciones">
+            <a class="boton" href="https://tally.so/r/6D710Y" target="_blank" rel="noopener">Reportar o sugerir</a>
+          </div>
+        </article>
+      </div>
+      <p class="gracias">Gracias por usar BeanAMP. Tu frijol también te lo agradece. 🌱</p>
     </div>
   </section>
 
@@ -401,6 +466,18 @@ footer .creditos a{color:var(--texto)}
       <details>
         <summary>¿Puedo usar mis skins de Winamp?</summary>
         <p>Sí. BeanAMP trae 23 skins clásicos (.wsz) y puedes añadir los tuyos desde Preferencias › Apariencia. También tiene temas de color propios, como BeanAMP Hi-Fi.</p>
+      </details>
+      <details>
+        <summary>¿Cómo sé que mi descarga es segura?</summary>
+        <p>Descarga solo desde esta página o desde la página de GitHub del proyecto. Abajo del botón de descarga está la huella SHA-256 del zip: en Windows abre PowerShell en la carpeta de Descargas, escribe Get-FileHash seguido del nombre del archivo y compara el resultado. Si coincide letra por letra, es el archivo original.</p>
+      </details>
+      <details>
+        <summary>Encontré una falla, ¿a quién le aviso?</summary>
+        <p>Usa el <a href="https://tally.so/r/6D710Y" target="_blank" rel="noopener">formulario de fallas y mejoras</a>. Dinos qué versión tienes y qué pasó; si nos dejas tu correo, te avisamos cuando quede arreglado.</p>
+      </details>
+      <details>
+        <summary>¿Cómo puedo apoyar el proyecto?</summary>
+        <p>Con PayPal, desde la sección Apoyar. Compartir BeanAMP con tus amigos también ayuda mucho.</p>
       </details>
       <details>
         <summary>¿Funciona en Mac o en el celular?</summary>
@@ -470,7 +547,12 @@ footer .creditos a{color:var(--texto)}
       const ver = String(ult.tag_name || '').replace(/^v/i, '');
       if (/^\d+(\.\d+)+$/.test(ver)) document.querySelectorAll('[data-ver]').forEach(e => e.textContent = ver);
       const zip = (ult.assets || []).find(a => /_portable\.zip$/i.test(a.name));
-      if (zip) document.getElementById('zipNombre').textContent = zip.name;
+      if (zip) {
+        document.getElementById('zipNombre').textContent = zip.name;
+        document.querySelectorAll('[data-zip]').forEach(e => e.textContent = zip.name);
+        const h = String(zip.digest || '').replace(/^sha256:/i, '');
+        if (/^[0-9a-f]{64}$/i.test(h)) document.getElementById('sha').textContent = h;
+      }
       const f = new Date(ult.published_at);
       if (!isNaN(f)) document.getElementById('fechaVer').textContent = ` · ${f.getDate()} ${meses[f.getMonth()]} ${f.getFullYear()}`;
       let n = 0;
@@ -478,6 +560,17 @@ footer .creditos a{color:var(--texto)}
       if (n >= MIN_DESCARGAS) document.getElementById('descargas').textContent = ` · ${n.toLocaleString('es-MX')} descargas`;
     })
     .catch(() => {});
+})();
+// Botones de copiar
+(() => {
+  document.querySelectorAll('[data-copiar]').forEach(b => b.addEventListener('click', () => {
+    const t = document.getElementById(b.dataset.copiar).textContent.replace(/\s+/g, '');
+    const txt = b.textContent;
+    navigator.clipboard.writeText(t).then(() => {
+      b.textContent = 'Copiado'; b.classList.add('ok');
+      setTimeout(() => { b.textContent = txt; b.classList.remove('ok'); }, 1800);
+    }).catch(() => {});
+  }));
 })();
 </script>
 </body>
