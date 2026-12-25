@@ -16,14 +16,14 @@ Escucha YouTube, la música y películas de tu PC, radios y TV por internet y tu
 
 | Archivo | Qué es |
 |---|---|
-| `BeanAMP_ver2.18_portable.zip` | El programa completo, con el manual. Ya trae yt-dlp, Deno, ffmpeg y 23 skins clásicos: no descarga nada al abrir. |
+| `BeanAMP_ver2.19_portable.zip` | El programa completo, con el manual. Ya trae yt-dlp, Deno, ffmpeg y 23 skins clásicos: no descarga nada al abrir. |
 | `ManualUsuario.pdf` | El manual con imágenes. |
 
 1. Descomprime el zip.
 2. Abre la carpeta **BeanAMP** y da doble clic en **BeanAMP.exe**.
 3. Si Windows avisa "Windows protegió su PC": *Más información* > *Ejecutar de todas formas*.
 
-Si ya tienes una versión anterior (también WINAMP_Plus 2.17), el programa te avisa cuando hay una nueva y se actualiza solo, sin tocar tus listas, ajustes ni descargas (Preferencias › Actualizaciones).
+Si ya tienes una versión anterior (2.18, o WINAMP_Plus 2.17), el programa te avisa cuando hay una nueva y se actualiza solo, sin tocar tus listas, ajustes ni descargas (Preferencias › Actualizaciones).
 
 > Descarga BeanAMP solo de esta página. Otras copias pueden venir cambiadas.
 
@@ -38,7 +38,8 @@ Si ya tienes una versión anterior (también WINAMP_Plus 2.17), el programa te a
 - Modo fiesta: mezcla las canciones como DJ, al azar y sin repetir.
 - Consola DJ con dos platos, BPM, sincronía, loops, efectos, automix y grabación de la mezcla.
 - **Tu frijol 🌱**: una mascota que crece mientras escuchas música y te da un certificado y tarjetas para compartir.
-- Importa tus listas de Spotify.
+- **Nuevo en la 2.19:** 🤖 BEAN DJ, que maneja la Consola DJ sola como un DJ de fiesta (con voz, avisos y pantalla para la tele); control remoto desde el celular y pedidos de los invitados; MATCH (canciones parecidas sin parar); YouTube Music; podcasts; karaoke; Tu año en BeanAMP; listas inteligentes; enviar la música a una bocina o tele (Chromecast/DLNA); despertador y dormir; volumen parejo; controladora DJ USB; y control desde la pantalla bloqueada de Windows.
+- Importa tus listas de Spotify y busca en YouTube Music.
 - Ventanas sueltas con imanes, tema BeanAMP Hi-Fi, otros temas de color y skins clásicos (.wsz).
 - Todo lo tuyo queda en la carpeta `media\`: para respaldarlo basta copiarla.
 
@@ -54,7 +55,7 @@ Si ya tienes una versión anterior (también WINAMP_Plus 2.17), el programa te a
 ## Créditos
 
 BeanAMP usa [yt-dlp](https://github.com/yt-dlp/yt-dlp), [Deno](https://deno.com), [FFmpeg](https://ffmpeg.org),
-[hls.js](https://github.com/video-dev/hls.js), [butterchurn](https://github.com/jberg/butterchurn), Microsoft WebView2,
+[hls.js](https://github.com/video-dev/hls.js), [butterchurn](https://github.com/jberg/butterchurn), Microsoft WebView2, [Piper](https://github.com/rhasspy/piper), sherpa-onnx y Spleeter (karaoke), qrcode.js,
 la fuente [VT323](https://fonts.google.com/specimen/VT323), las listas de [iptv-org](https://github.com/iptv-org/iptv)
 y las letras de [LRCLIB](https://lrclib.net). Los detalles y licencias están en el programa, en Preferencias › Acerca de.
 
